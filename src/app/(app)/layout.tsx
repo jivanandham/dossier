@@ -19,6 +19,7 @@ import { askForUsagePing, notePageLoad, USAGE_PING_HOST } from "@/lib/usage-ping
 import { appVersion } from "@/lib/version";
 
 import { AnnouncementNotice } from "./announcement-notice";
+import { GlobalJobNotifier } from "./global-job-notifier";
 import { Sidebar } from "./sidebar";
 import { UsagePingDialog } from "./usage-ping-dialog";
 
@@ -76,6 +77,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
       </div>
+      <GlobalJobNotifier />
       {/* A new notice starts over, once the one before was dismissed. */}
       {announcement && <AnnouncementNotice key={announcement.id} announcement={announcement} />}
       {/* Asked once, until answered (#172); nothing is sent before a yes. It waits while the setup guide is open. */}

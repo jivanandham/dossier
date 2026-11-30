@@ -400,6 +400,7 @@ export function NewApplication({
         write: draft.write ?? "both",
         ...(draft.provider ? { provider: draft.provider } : {}),
         ...(draft.model ? { model: draft.model } : {}),
+        ...(draft.audit ? { audit: draft.audit } : {}),
       }),
     );
     setStarting(false);

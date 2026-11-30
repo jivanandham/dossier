@@ -52,3 +52,29 @@ export const preApplicationAuditSchema = z.object({
 });
 
 export type PreApplicationAudit = z.infer<typeof preApplicationAuditSchema>;
+
+/** Converts a pre-application audit report into concise, high-signal guidance facts for resume & cover letter generation. */
+export function formatAuditGuidance(audit: PreApplicationAudit): string[] {
+  const lines: string[] = [];
+  if (audit.executiveSummary) {
+    lines.push(`Pre-application readiness audit summary: ${audit.executiveSummary}`);
+  }
+  if (audit.weaknesses.length > 0) {
+    lines.push(`Weaknesses & gaps to address truthfully: ${audit.weaknesses.map((w) => `${w.area}: ${w.howToFix}`).join(" | ")}`);
+  }
+  if (audit.missingKeywords.length > 0) {
+    lines.push(`Target JD keywords to weave in where truthful: ${audit.missingKeywords.join(", ")}`);
+  }
+  if (audit.profileBulletUpgrades.length > 0) {
+    lines.push(`Bullet reframing priorities: ${audit.profileBulletUpgrades.map((b) => b.tailoringInstruction).join(" | ")}`);
+  }
+  const cl = audit.coverLetterAndEmailStrategy;
+  if (cl) {
+    const parts: string[] = [];
+    if (cl.objectionsToAddress.length > 0) parts.push(`Objections to defuse: ${cl.objectionsToAddress.join("; ")}`);
+    if (cl.keyProofPoints.length > 0) parts.push(`Proof points to highlight: ${cl.keyProofPoints.join("; ")}`);
+    if (cl.openingHookIdea) parts.push(`Opening hook idea: ${cl.openingHookIdea}`);
+    if (parts.length > 0) lines.push(`Cover letter strategy from audit: ${parts.join(" | ")}`);
+  }
+  return lines;
+}

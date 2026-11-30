@@ -2,7 +2,8 @@
 
 import { z } from "zod";
 
-import { AiProvider, JobStatus, Tone } from "@/generated/prisma/enums";
+import { Prisma } from "@/generated/prisma/client";
+import { AiProvider, ApplicationStatus, JobStatus, Tone } from "@/generated/prisma/enums";
 import { DOCUMENTS_TO_WRITE } from "@/lib/settings";
 import { action, ActionError } from "@/lib/action";
 import { createApplicationFromDocuments } from "@/lib/application-create";
@@ -14,7 +15,9 @@ import { scorePastedPostingJob } from "@/lib/jobs/score-posting";
 import { startJob } from "@/lib/jobs/runner";
 import { writeDocumentsJob } from "@/lib/jobs/write-documents";
 import { fetchPosting } from "@/lib/posting-fetch";
+import { preApplicationAuditSchema } from "@/lib/pre-application-audit";
 import { prisma } from "@/lib/prisma";
+import { rejectionAnalysisSchema } from "@/lib/rejection-analysis";
 
 /** "Read the posting →": starts reading it in the background and returns the job's id (E7-2). */
 export const startReadingPosting = action(
@@ -96,8 +99,9 @@ export const startWritingDocuments = action(
     write: z.enum(DOCUMENTS_TO_WRITE).default("both"),
     provider: z.enum(AiProvider).nullable().optional(),
     model: z.string().nullable().optional(),
+    audit: preApplicationAuditSchema.nullable().optional(),
   }),
-  async ({ readJobId, details, match, tone, note, write, provider, model }) => {
+  async ({ readJobId, details, match, tone, note, write, provider, model, audit }) => {
     const reading = await finishedReading(readJobId);
     const orNull = (value: string) => value || null;
     const extracted = {
@@ -110,7 +114,37 @@ export const startWritingDocuments = action(
       salary: orNull(details.salary),
       deadline: orNull(details.deadline),
     };
-    return startJob(writeDocumentsJob, { readJobId, posting: reading.input.posting, extracted, match, tone, note, write, provider, model });
+
+    // Gather key takeaways from recent rejection reports so new documents avoid past pitfalls.
+    let pastLearnings: string[] = [];
+    try {
+      const rejected = await prisma.application.findMany({
+        where: { status: ApplicationStatus.REJECTED, rejectionAnalysis: { not: Prisma.DbNull } },
+        orderBy: { updatedAt: "desc" },
+        take: 3,
+        select: { rejectionAnalysis: true },
+      });
+      pastLearnings = rejected.flatMap((app) => {
+        const parsed = rejectionAnalysisSchema.safeParse(app.rejectionAnalysis);
+        return parsed.success ? parsed.data.futureApplicationsAdvice.keyTakeaways : [];
+      });
+    } catch {
+      // Non-blocking if DB query fails in partial environments
+    }
+
+    return startJob(writeDocumentsJob, {
+      readJobId,
+      posting: reading.input.posting,
+      extracted,
+      match,
+      tone,
+      note,
+      write,
+      provider,
+      model,
+      audit,
+      ...(pastLearnings.length > 0 ? { pastLearnings: pastLearnings.slice(0, 8) } : {}),
+    });
   },
 );
 

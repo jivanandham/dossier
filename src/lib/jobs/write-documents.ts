@@ -7,6 +7,7 @@ import { getAiProvider } from "@/lib/ai";
 import { loadTaskOptions } from "@/lib/ai/task-options";
 import { tailorResume, writeCoverLetter } from "@/lib/ai/tasks";
 import { extractedSchema, matchSchema, unitsSchema } from "@/lib/application-data";
+import { formatAuditGuidance, preApplicationAuditSchema } from "@/lib/pre-application-audit";
 import { loadProfile } from "@/lib/profile-data";
 import { withoutSectionsOff } from "@/lib/resume-sections";
 import { DOCUMENTS_TO_WRITE } from "@/lib/settings";
@@ -40,9 +41,13 @@ export const writeDocumentsJob = defineJob({
     provider: z.enum(AiProvider).nullable().optional(),
     /** Optional model override for the selected or active AI provider. */
     model: z.string().nullable().optional(),
+    /** Optional pre-application weakness & readiness audit report to guide tailoring. */
+    audit: preApplicationAuditSchema.nullable().optional(),
+    /** Optional takeaways from past rejected applications. */
+    pastLearnings: z.array(z.string()).optional(),
   }),
   result: z.object({ resume: unitsSchema, resumeWith: z.string(), letter: unitsSchema, letterWith: z.string() }),
-  async run({ posting, extracted, match, tone, note, write, provider: providerOverride, model: modelOverride }, { step, signal }) {
+  async run({ posting, extracted, match, tone, note, write, provider: providerOverride, model: modelOverride, audit, pastLearnings }, { step, signal }) {
     await step(write === "letter" ? WRITE_DOCUMENTS_STEPS[1] : WRITE_DOCUMENTS_STEPS[0]);
     const [provider, options, fullProfile, settings] = await Promise.all([
       getAiProvider(providerOverride, modelOverride),
@@ -52,8 +57,12 @@ export const writeDocumentsJob = defineJob({
     ]);
     // A section that's off on the base resume isn't written about (#297).
     const profile = withoutSectionsOff(fullProfile, settings.resumeSections);
-    // "Anything I should know?" is the application's first fact (APP-15).
-    const facts = note.trim() ? [note.trim()] : [];
+    // "Anything I should know?" is the application's first fact (APP-15), followed by pre-application audit guidance and past rejection learnings.
+    const facts = [
+      ...(note.trim() ? [note.trim()] : []),
+      ...(audit ? formatAuditGuidance(audit) : []),
+      ...(pastLearnings?.length ? [`Lessons from past rejected applications to apply here: ${pastLearnings.join(" | ")}`] : []),
+    ];
     const skipped = { data: [], promptVersion: "" };
     // Skills in the user's own order once they set one (public issue 62).
     const resume =

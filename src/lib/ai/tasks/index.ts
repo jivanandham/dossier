@@ -13,3 +13,4 @@ export { CLASSIFY_REPLY_VERSION, classifyReply, type Classified } from "./classi
 export { DRAFT_REPLY_VERSION, draftReply, type DraftedReply } from "./draft-reply";
 export { SCORE_POSTING_VERSION, scorePosting, type PostingScore } from "./score-posting";
 export { ANALYZE_REJECTION_VERSION, analyzeRejection, type AnalyzeRejectionInput } from "./analyze-rejection";
+export { AUDIT_PRE_APPLICATION_VERSION, auditPreApplication, type AuditPreApplicationInput } from "./audit-pre-application";

@@ -17,6 +17,7 @@ import { getDefaultModelForProvider } from "@/lib/ai/models";
 import type { DocumentsToWrite } from "@/lib/settings";
 import { withSkillAdded, type Extracted } from "@/lib/application-data";
 import type { PostingFit } from "@/lib/fit";
+import type { PreApplicationAudit } from "@/lib/pre-application-audit";
 import { cancel, retry } from "@/lib/jobs/actions";
 import { READ_POSTING_STEPS, WRITE_DOCUMENTS_STEPS } from "@/lib/jobs/application-steps";
 import type { ReadPostingResult } from "@/lib/jobs/read-posting";
@@ -26,10 +27,11 @@ import { openPendingTab, sendPendingTab } from "@/lib/claude-tab";
 
 import { addSkill } from "../profile/actions";
 
-import { createApplication, fetchPostingText, handOffToClaude, startReadingPosting, startScoringPosting, startWritingDocuments } from "./actions";
+import { createApplication, fetchPostingText, handOffToClaude, startAuditingApplication, startReadingPosting, startScoringPosting, startWritingDocuments } from "./actions";
 import { DetailsCard } from "./details-card";
 import { createDraftStore } from "./draft-store";
 import { MatchCard } from "./match-card";
+import { ReadinessCard } from "./readiness-card";
 import { ScoreCard } from "./score-card";
 import { TailoringCard } from "./tailoring-card";
 import { JobProgress, jobStep } from "./job-progress";
@@ -74,6 +76,9 @@ export type Draft = {
   /** "Score it" (public issue 66): the job scoring the posting, and its score; missing in drafts from before. */
   scoreJobId?: string | null;
   score?: PostingFit | null;
+  /** Pre-application weakness & readiness audit before creating documents. */
+  auditJobId?: string | null;
+  audit?: PreApplicationAudit | null;
 };
 
 /** A posting handed over by "Start application" on Find jobs (E14-8), or by "Write to them" on Startups (#222). */
@@ -260,7 +265,7 @@ export function NewApplication({
     setStarting(true);
     const result = toastResult(await startReadingPosting({ posting: draft.posting }));
     setStarting(false);
-    if (result.ok) update({ step: "reading", readJobId: result.data, readFor: draft.posting.trim(), read: null, scoreJobId: null, score: null });
+    if (result.ok) update({ step: "reading", readJobId: result.data, readFor: draft.posting.trim(), read: null, scoreJobId: null, score: null, auditJobId: null, audit: null });
   };
 
   // Public issue 66: the posting's score, with its reasons, before anything is written.
@@ -275,6 +280,38 @@ export function NewApplication({
     const { title, company, location, mode, salary } = draft.details;
     const result = toastResult(await startScoringPosting({ posting: draft.posting, details: { title, company, location, mode, salary } }));
     if (result.ok) update({ scoreJobId: result.data });
+  };
+
+  // Pre-application weakness & readiness audit before creating resume, cover letter, and email.
+  const auditJob = useJob<PreApplicationAudit>(draft.auditJobId ?? null, 0, (job) => {
+    if (job.status !== "DONE" && job.status !== "FAILED") return;
+    if (job.status === "FAILED") toast(job.error ?? "The readiness audit didn't work. Try again.");
+    update({ auditJobId: null, ...(job.status === "DONE" && job.result ? { audit: job.result } : {}) });
+  });
+  const auditing = Boolean(draft.auditJobId) && (!auditJob || auditJob.status === "QUEUED" || auditJob.status === "RUNNING");
+  const auditIt = async () => {
+    if (auditing) return;
+    const { title, company, location } = draft.details;
+    const result = toastResult(
+      await startAuditingApplication({
+        posting: draft.posting,
+        details: { title, company, location },
+        note: draft.note,
+        provider: draft.provider,
+        model: draft.model,
+      }),
+    );
+    if (result.ok) update({ auditJobId: result.data });
+  };
+  const addInstructionToNote = (instruction: string) => {
+    const trimmed = instruction.trim();
+    if (!trimmed) return;
+    setDraft((current) => {
+      if (current.note.includes(trimmed)) return current;
+      const nextNote = current.note.trim() ? `${current.note.trim()}\n- ${trimmed}` : `- ${trimmed}`;
+      return { ...current, note: nextNote.slice(0, 2000) };
+    });
+    toast("Added to your tailoring note below. It will guide the AI when creating your documents.");
   };
 
   // #221: Claude chat writes it on the user's own Claude plan, through the
@@ -496,6 +533,13 @@ export function NewApplication({
               <DetailsCard details={draft.details} onChange={(details) => update({ details })} />
               <MatchCard match={draft.read.match} requirements={draft.read.extracted.requirements} onAddSkill={(index, skill) => void addToProfile(index, skill)} />
               <ScoreCard fit={draft.score ?? null} scoring={scoring} step={scoreJob?.step ?? null} onScore={() => void scoreIt()} />
+              <ReadinessCard
+                audit={draft.audit ?? null}
+                auditing={auditing}
+                step={auditJob?.step ?? null}
+                onAudit={() => void auditIt()}
+                onAddToNote={addInstructionToNote}
+              />
               <TailoringCard
                 write={draft.write ?? "both"}
                 tone={draft.tone}

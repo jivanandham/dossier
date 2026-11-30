@@ -9,6 +9,7 @@ import { createApplicationFromDocuments } from "@/lib/application-create";
 import { matchSchema } from "@/lib/application-data";
 import { handOffPastedPosting } from "@/lib/connector/handoff";
 import { readPostingJob } from "@/lib/jobs/read-posting";
+import { auditPreApplicationJob } from "@/lib/jobs/audit-pre-application";
 import { scorePastedPostingJob } from "@/lib/jobs/score-posting";
 import { startJob } from "@/lib/jobs/runner";
 import { writeDocumentsJob } from "@/lib/jobs/write-documents";
@@ -49,6 +50,27 @@ const detailsSchema = z.object({
 export const startScoringPosting = action(
   z.object({ posting: z.string().trim().min(1).max(100_000), details: detailsSchema.pick({ title: true, company: true, location: true, mode: true, salary: true }) }),
   ({ posting, details }) => startJob(scorePastedPostingJob, { posting, ...details }),
+);
+
+/** Pre-application weakness & readiness audit before generating resume, cover letter, and email. */
+export const startAuditingApplication = action(
+  z.object({
+    posting: z.string().trim().min(1).max(100_000),
+    details: detailsSchema.pick({ title: true, company: true, location: true }),
+    note: z.string().max(2000).optional(),
+    provider: z.enum(AiProvider).nullable().optional(),
+    model: z.string().nullable().optional(),
+  }),
+  ({ posting, details, note, provider, model }) =>
+    startJob(auditPreApplicationJob, {
+      posting,
+      title: details.title,
+      company: details.company,
+      location: details.location,
+      note,
+      provider,
+      model,
+    }),
 );
 
 const STALE = "That reading of the posting is no longer available. Read the posting again.";

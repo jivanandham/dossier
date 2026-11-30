@@ -10,6 +10,7 @@ import "./write-email";
 import "./write-document";
 import "./score-resume";
 import "./analyze-rejection";
+import "./audit-pre-application";
 import "./zip-pdfs";
 import "./import-profile";
 import "./draft-reply";

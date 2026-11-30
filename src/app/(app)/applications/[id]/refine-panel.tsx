@@ -36,6 +36,7 @@ const SUBTITLES: Record<Tab, string> = {
   conversation: "Answers to employers are drafted right in the conversation.",
   posting: "Switch to the resume, cover letter or email to make changes.",
   notes: "Switch to the resume, cover letter or email to make changes.",
+  rejection: "Review the autopsy and recommendations to strengthen future applications.",
 };
 
 /**

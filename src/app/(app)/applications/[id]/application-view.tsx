@@ -14,8 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DocumentKind,
+  ApplicationStatus,
   type AiProvider,
-  type ApplicationStatus,
   type DateFormat,
   type PaperSize,
   type Tone,
@@ -34,6 +34,7 @@ import type { RegenerateUnitResult } from "@/lib/jobs/regenerate-unit";
 import type { JobView } from "@/lib/jobs/runner";
 import type { WriteEmailResult } from "@/lib/jobs/write-email";
 import type { FactItem, ProfileData } from "@/lib/profile";
+import type { RejectionAnalysis } from "@/lib/rejection-analysis";
 import type { RefineSuggestions } from "@/lib/refine-suggestions";
 import { resumeContent, sectionsWithContent } from "@/lib/resume-content";
 import { inSidebar, sectionName, type SectionLayout } from "@/lib/resume-sections";
@@ -73,6 +74,7 @@ import type { GmailSender } from "./send-with-gmail";
 import { JobWatcher } from "./job-watcher";
 import { NotesTab } from "./notes-tab";
 import { PostingTab, type PostingData } from "./posting-tab";
+import { RejectionTab } from "./rejection-tab";
 import { RefinePanel, type ChatEntry } from "./refine-panel";
 import { StatusControl } from "./status-control";
 import { SectionsMenu } from "./sections-menu";
@@ -190,6 +192,8 @@ export type ApplicationViewProps = {
   /** A reply still being written, e.g. since before a reload. */
   refining: string | null;
   suggestions: RefineSuggestions;
+  rejectionAnalysis?: RejectionAnalysis | null;
+  analyzingRejection?: string | null;
 };
 
 /**
@@ -236,6 +240,8 @@ export function ApplicationView({
   messages,
   refining,
   suggestions,
+  rejectionAnalysis = null,
+  analyzingRejection = null,
 }: ApplicationViewProps) {
   const router = useRouter();
   const [tab, setTab] = useState(initialTab);
@@ -729,8 +735,24 @@ export function ApplicationView({
           )}
           <TabsTrigger value="posting">{score ? `Job posting · ${score.hit}/${score.total} match` : "Job posting"}</TabsTrigger>
           <TabsTrigger value="notes">{notes > 0 ? `Notes · ${notes}` : "Notes"}</TabsTrigger>
+          {(application.status === ApplicationStatus.REJECTED || rejectionAnalysis !== null || analyzingRejection !== null) && (
+            <TabsTrigger value="rejection">
+              {analyzingRejection !== null ? "Rejection · Analyzing…" : "Rejection Report"}
+            </TabsTrigger>
+          )}
         </TabsList>
       </ApplicationHeader>
+
+      {application.status === ApplicationStatus.REJECTED && tab !== "rejection" && (
+        <div className="bg-warning-surface border-b border-warning/20 px-4 py-2 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-meta">
+          <span className="text-warning font-medium">
+            This application was marked as Rejected. A detailed post-mortem report and improvement plan are available.
+          </span>
+          <Button variant="text" size="sm" onClick={() => selectTab("rejection")}>
+            View Rejection Report →
+          </Button>
+        </div>
+      )}
 
       <div className="@container flex min-h-0 flex-1 flex-wrap @min-[780px]/page:flex-nowrap">
         <TabsContent value="resume" className="flex min-h-0 min-w-0 flex-[999_1_480px]">
@@ -859,6 +881,20 @@ export function ApplicationView({
 
         <TabsContent value="notes" className="flex min-h-0 min-w-0 flex-[999_1_480px]">
           <NotesTab applicationId={application.id} activity={activity} />
+        </TabsContent>
+
+        <TabsContent value="rejection" className="flex min-h-0 min-w-0 flex-[999_1_480px]">
+          <RejectionTab
+            applicationId={application.id}
+            company={application.company}
+            role={application.title}
+            hasPostingText={Boolean(posting.text.trim())}
+            analysis={rejectionAnalysis}
+            analyzingJobId={analyzingRejection}
+            aiReady={aiReady}
+            defaultProvider={aiProvider}
+            defaultModel={defaultModel}
+          />
         </TabsContent>
 
         <VersionHistory

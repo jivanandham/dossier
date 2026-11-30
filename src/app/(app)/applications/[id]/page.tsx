@@ -12,6 +12,8 @@ import { regenerateUnitJob, unitJobKey } from "@/lib/jobs/regenerate-unit";
 import { findUnfinishedJobs } from "@/lib/jobs/runner";
 import { writeDocumentJobKey } from "@/lib/jobs/write-document";
 import { scoreResumeJobKey } from "@/lib/jobs/score-resume";
+import { analyzeRejectionJobKey } from "@/lib/jobs/analyze-rejection";
+import { rejectionAnalysisSchema } from "@/lib/rejection-analysis";
 import { resumeFitSchema } from "@/lib/resume-fit";
 import { emailJobKey } from "@/lib/jobs/write-email";
 import { googleConnection } from "@/lib/google/account";
@@ -47,7 +49,7 @@ export async function generateMetadata({ params }: PageProps<"/applications/[id]
 export default async function ApplicationPage({ params, searchParams }: PageProps<"/applications/[id]">) {
   const [{ id }, { tab }] = await Promise.all([params, searchParams]);
   await pullCalendar(id);
-  const [{ application, profile, liveProfile, sent, settings, extracted, resume, letter, email, includeReferences, sections, ownSections, letterDate }, aiReady, unitJobs, refineJobs, emailJobs, timeZone, google, emails, themes, resumeJobs, letterJobs, scoreJobs] =
+  const [{ application, profile, liveProfile, sent, settings, extracted, resume, letter, email, includeReferences, sections, ownSections, letterDate }, aiReady, unitJobs, refineJobs, emailJobs, timeZone, google, emails, themes, resumeJobs, letterJobs, scoreJobs, rejectionJobs] =
     await Promise.all([
       loadDocuments(id),
       isAiConfigured(),
@@ -61,6 +63,7 @@ export default async function ApplicationPage({ params, searchParams }: PageProp
       findUnfinishedJobs(writeDocumentJobKey(id, "RESUME")),
       findUnfinishedJobs(writeDocumentJobKey(id, "COVER_LETTER")),
       findUnfinishedJobs(scoreResumeJobKey(id)),
+      findUnfinishedJobs(analyzeRejectionJobKey(id)),
     ]);
 
   const match = readJson(matchSchema, application.match);
@@ -168,6 +171,8 @@ export default async function ApplicationPage({ params, searchParams }: PageProp
       rewriting={rewriting}
       messages={messages}
       refining={refineJobs.at(-1)?.id ?? null}
+      rejectionAnalysis={readJson(rejectionAnalysisSchema, application.rejectionAnalysis)}
+      analyzingRejection={rejectionJobs[0]?.id ?? null}
       suggestions={refineSuggestions({
         match,
         requirements: extracted?.requirements ?? [],

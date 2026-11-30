@@ -474,6 +474,8 @@ model Application {
   agentScore          Int?
   /// How well the tailored resume fits the posting, scored on request (#370): resumeFitSchema.
   resumeFit           Json?
+  /// Analysis and post-mortem report when the application was rejected: rejectionAnalysisSchema.
+  rejectionAnalysis   Json?
   /// An agent draft not approved yet: only the Agent screen shows it (#195).
   awaitingReview      Boolean           @default(false)
   title               String            @default("")

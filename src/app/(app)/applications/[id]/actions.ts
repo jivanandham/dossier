@@ -25,10 +25,11 @@ import { findUnfinishedJobs, startJob } from "@/lib/jobs/runner";
 import { emailJobKey, writeEmailJob } from "@/lib/jobs/write-email";
 import { writeDocumentJob, writeDocumentJobKey } from "@/lib/jobs/write-document";
 import { scoreResumeJob, scoreResumeJobKey } from "@/lib/jobs/score-resume";
+import { analyzeRejectionJob, analyzeRejectionJobKey } from "@/lib/jobs/analyze-rejection";
 import { scoringProblem } from "@/lib/scoring";
 import { prisma } from "@/lib/prisma";
 import { loadProfile } from "@/lib/profile-data";
-import { findOrCreateSkill } from "@/lib/profile-entries";
+import { findOrCreateSkill, nextSort } from "@/lib/profile-entries";
 import { profileUpdate } from "@/lib/profile-update";
 import { sectionLayoutSchema, sectionOfUnit } from "@/lib/resume-sections";
 import { loadSettings } from "@/lib/settings-data";
@@ -695,3 +696,46 @@ export const undoEmailRewrite = action(z.object({ id: z.string().min(1), jobId: 
   refresh(id);
   return null;
 });
+
+// ─── Rejection Analysis & Post-Mortem ────────────────────────────────────────
+
+/** Starts or retrieves a background job to analyze the rejection autopsy. */
+export const startRejectionAnalysis = action(
+  z.object({
+    id: z.string().min(1),
+    provider: z.enum(AiProvider).nullable().optional(),
+    model: z.string().nullable().optional(),
+  }),
+  async ({ id, provider, model }) => {
+    const application = await prisma.application.findUnique({
+      where: { id },
+      select: { id: true, postingText: true, posting: { select: { description: true } } },
+    });
+    if (!application) throw new ActionError(GONE);
+    if (!application.postingText.trim() && !application.posting?.description?.trim()) {
+      throw new ActionError("This application has no job posting text to analyze. Paste the job description on the Job posting tab first.");
+    }
+    if (!(await isAiConfigured())) throw new ActionError("That needs an AI provider. Choose one in Settings → AI provider.");
+
+    const key = analyzeRejectionJobKey(id);
+    const [running] = await findUnfinishedJobs(key);
+    return running?.id ?? startJob(analyzeRejectionJob, { applicationId: id, provider, model }, { key, applicationId: id });
+  },
+);
+
+/** Saves a key takeaway or learning from a rejection report directly into master Profile Facts. */
+export const addRejectionFactToProfile = action(
+  z.object({
+    text: z.string().min(1).max(1000),
+  }),
+  async ({ text }, { toast }) => {
+    if ((await prisma.fact.count({ where: { applicationId: null } })) >= 50) {
+      throw new ActionError("That's 50 profile facts already. Remove one first in Profile → Facts about me.");
+    }
+    await prisma.fact.create({
+      data: { applicationId: null, text, sort: await nextSort(prisma.fact) },
+    });
+    toast("Saved to your Profile Facts. Future applications will remember this!");
+    return null;
+  },
+);

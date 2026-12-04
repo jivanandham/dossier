@@ -3,7 +3,7 @@ import "server-only";
 import { StartupStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 import { loadProfile } from "@/lib/profile-data";
-import { ATS_NAMES, boardKey, boardsIn, findBoard, parseBoardKey, type Board } from "@/lib/startups/ats";
+import { ATS_NAMES, boardKey, boardsIn, findBoard, type Board } from "@/lib/startups/ats";
 import { keepRoles } from "@/lib/startups/jobs";
 import { placeOf } from "@/lib/startups/place";
 

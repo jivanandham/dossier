@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import { toast } from "@/components/toast";
-import { getActiveJobs, subscribeActiveJobs, untrackActiveJob, type TrackedJob } from "@/lib/active-jobs";
+import { getActiveJobs, subscribeActiveJobs, untrackActiveJob } from "@/lib/active-jobs";
 import { friendlyJobTitle, notifyProcessDone, requestNotificationPermission } from "@/lib/browser-notifications";
 import type { JobView } from "@/lib/jobs/runner";
 

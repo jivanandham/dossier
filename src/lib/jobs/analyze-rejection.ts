@@ -10,7 +10,7 @@ import { analyzeRejection } from "@/lib/ai/tasks";
 import { unitsSchema } from "@/lib/application-data";
 import { prisma } from "@/lib/prisma";
 import { loadProfile } from "@/lib/profile-data";
-import { extractCoverLetterParagraphs, extractResumeText, rejectionAnalysisSchema, type RejectionAnalysis } from "@/lib/rejection-analysis";
+import { extractCoverLetterParagraphs, extractResumeText, rejectionAnalysisSchema } from "@/lib/rejection-analysis";
 
 import { defineJob } from "./runner";
 

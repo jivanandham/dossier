@@ -1,7 +1,5 @@
 "use client";
 
-import { friendlyJobTitle, notifyProcessDone } from "./browser-notifications";
-
 export type TrackedJob = {
   id: string;
   type: string;

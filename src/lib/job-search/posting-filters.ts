@@ -1,5 +1,4 @@
-import { experienceAskedFor, type ExperienceLevel, type SearchQuery } from "./search";
-import { fitsExperience } from "./experience";
+import { type SearchQuery } from "./search";
 
 /**
  * Parses numeric salary range from a salary string (e.g. "$120,000–$140,000", "€75k - €90k", "$60/hr").

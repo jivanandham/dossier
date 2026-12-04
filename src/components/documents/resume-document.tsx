@@ -682,7 +682,7 @@ function LatexResumeDocument({
             </div>
             <div className={styles.latexSideRule} />
             {content.certifications.map((cert) => {
-              const dateStr = (cert as any).date ?? (cert as any).dates ?? "";
+              const dateStr = cert.date ?? "";
               const cleanDates = dateStr
                 ? dateStr.includes(" – ") && dateStr.split(" – ")[0] === dateStr.split(" – ")[1]
                   ? dateStr.split(" – ")[0]

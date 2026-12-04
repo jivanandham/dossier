@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { listAiModels } from "@/app/(app)/settings/actions";
 import type { AiProvider } from "@/generated/prisma/enums";
@@ -24,22 +24,21 @@ export function AiModelSelector({
   className?: string;
   ariaLabel?: string;
 }) {
-  const [models, setModels] = useState<string[]>(() => getKnownModelsForProvider(provider, defaultModel));
-  const [isCustom, setIsCustom] = useState(() => Boolean(value && !models.includes(value)));
+  const known = useMemo(() => getKnownModelsForProvider(provider, defaultModel), [provider, defaultModel]);
+  const [extra, setExtra] = useState<{ key: string; models: string[] }>({ key: "", models: [] });
+  const providerKey = `${provider ?? ""}:${defaultModel ?? ""}`;
+  const models = useMemo(
+    () => Array.from(new Set([...known, ...(extra.key === providerKey ? extra.models : [])])),
+    [known, extra, providerKey],
+  );
+  const [isCustom, setIsCustom] = useState(() => Boolean(value && !known.includes(value)));
 
   useEffect(() => {
-    const known = getKnownModelsForProvider(provider, defaultModel);
-    setModels(known);
-    setIsCustom(Boolean(value && !known.includes(value)));
-
     let active = true;
     void listAiModels({ provider: provider ?? undefined })
       .then((result) => {
         if (!active || !result?.ok || !result.data?.models?.length) return;
-        setModels((current) => {
-          const set = new Set([...known, ...result.data.models]);
-          return Array.from(set);
-        });
+        setExtra({ key: providerKey, models: result.data.models });
       })
       .catch(() => {
         // Silently catch errors in environments like test runner without request cookies
@@ -47,7 +46,7 @@ export function AiModelSelector({
     return () => {
       active = false;
     };
-  }, [provider, defaultModel]);
+  }, [provider, providerKey]);
 
   const fallback = defaultModel || "Settings default";
 

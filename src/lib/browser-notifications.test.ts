@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { getActiveJobs, trackActiveJob, untrackActiveJob } from "./active-jobs";
 import { friendlyJobTitle, hasNotificationPermission, requestNotificationPermission } from "./browser-notifications";

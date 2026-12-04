@@ -76,7 +76,7 @@ export function ReadinessCard({
       )}
 
       {audit && !auditing && expanded && (
-        <div className="flex flex-col gap-5 border-t border-border pt-4">
+        <div className="flex flex-col gap-5 border-t border-line-card pt-4">
           {/* Executive Summary */}
           <div>
             <h4 className="text-meta font-semibold text-ink uppercase tracking-wider">Summary &amp; Rejection Risks</h4>
@@ -89,7 +89,7 @@ export function ReadinessCard({
               <h4 className="text-meta font-semibold text-ink uppercase tracking-wider">Where Your Profile Is Vulnerable</h4>
               <div className="flex flex-col gap-2.5">
                 {audit.weaknesses.map((w, i) => (
-                  <div key={i} className="rounded-card border border-border bg-background p-3.5 flex flex-col gap-1.5">
+                  <div key={i} className="rounded-card border border-line-card bg-surface p-3.5 flex flex-col gap-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-medium text-ink text-body">{w.area}</span>
                       <span
@@ -148,12 +148,12 @@ export function ReadinessCard({
               <h4 className="text-meta font-semibold text-ink uppercase tracking-wider">Resume Bullet Upgrades Before Generating</h4>
               <div className="flex flex-col gap-2.5">
                 {audit.profileBulletUpgrades.map((b, i) => (
-                  <div key={i} className="rounded-card border border-border bg-background p-3.5 flex flex-col gap-2">
+                  <div key={i} className="rounded-card border border-line-card bg-surface p-3.5 flex flex-col gap-2">
                     {b.currentFraming && (
                       <div className="text-meta text-muted line-through">{b.currentFraming}</div>
                     )}
                     <div className="text-meta text-danger">{b.weakness}</div>
-                    <div className="rounded-card border border-border bg-card p-3 flex flex-wrap items-start justify-between gap-2">
+                    <div className="rounded-card border border-line-card bg-card p-3 flex flex-wrap items-start justify-between gap-2">
                       <div className="text-body font-medium text-ink flex-1">
                         <span className="text-primary font-semibold mr-1.5">Stronger:</span>
                         {b.upgradedFraming}
@@ -179,7 +179,7 @@ export function ReadinessCard({
           )}
 
           {/* Cover Letter & Email Strategy */}
-          <div className="rounded-card border border-border bg-background p-4 flex flex-col gap-3">
+          <div className="rounded-card border border-line-card bg-surface p-4 flex flex-col gap-3">
             <h4 className="text-meta font-semibold text-ink uppercase tracking-wider">Cover Letter &amp; Email Strategy</h4>
             <div className="grid gap-3 sm:grid-cols-2 text-meta">
               <div>

@@ -94,7 +94,7 @@ export function RejectionTab({
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6 md:p-8 max-w-5xl mx-auto overflow-y-auto">
       {/* Header card with actions and model selector */}
-      <div className="flex flex-col gap-4 rounded-card border border-border bg-card p-5 sm:p-6 shadow-sm">
+      <div className="flex flex-col gap-4 rounded-card border border-line-card bg-card p-5 sm:p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -115,7 +115,7 @@ export function RejectionTab({
           <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="AI Provider"
-              className="rounded-input border border-border bg-card px-2.5 py-1.5 text-meta text-ink"
+              className="rounded-input border border-line-card bg-card px-2.5 py-1.5 text-meta text-ink"
               value={selectedProvider ?? ""}
               onChange={(e) => {
                 const next = (e.target.value as AiProvider) || null;
@@ -164,7 +164,7 @@ export function RejectionTab({
 
       {/* When no analysis yet and not analyzing */}
       {!analysis && !isAnalyzing && (
-        <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-border p-8 sm:p-12 text-center bg-card">
+        <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line-card p-8 sm:p-12 text-center bg-card">
           <div className="max-w-md">
             <h3 className="text-h3 font-medium text-ink">Turn Rejection into Next-Round Advantage</h3>
             <p className="mt-2 text-meta text-muted">
@@ -186,14 +186,14 @@ export function RejectionTab({
       {analysis && (
         <div className="flex flex-col gap-6">
           {/* Executive Summary */}
-          <div className="rounded-card border border-border bg-card p-5 sm:p-6 shadow-sm">
+          <div className="rounded-card border border-line-card bg-card p-5 sm:p-6 shadow-sm">
             <h3 className="text-h3 font-semibold text-ink">Executive Summary</h3>
             <p className="mt-3 text-body text-ink/90 leading-relaxed whitespace-pre-line">
               {analysis.executiveSummary}
             </p>
 
             {/* Likelihood Factors */}
-            <div className="mt-5 border-t border-border pt-4">
+            <div className="mt-5 border-t border-line-card pt-4">
               <h4 className="text-meta font-medium text-muted uppercase tracking-wider">
                 Key Decision Factors
               </h4>
@@ -201,7 +201,7 @@ export function RejectionTab({
                 {analysis.likelihoodFactors.map((factor, i) => (
                   <div
                     key={i}
-                    className="flex flex-col justify-between rounded-card border border-border bg-background p-3.5"
+                    className="flex flex-col justify-between rounded-card border border-line-card bg-surface p-3.5"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -227,7 +227,7 @@ export function RejectionTab({
           </div>
 
           {/* Requirements vs. Materials Gap Analysis */}
-          <div className="rounded-card border border-border bg-card p-5 sm:p-6 shadow-sm">
+          <div className="rounded-card border border-line-card bg-card p-5 sm:p-6 shadow-sm">
             <h3 className="text-h3 font-semibold text-ink">Job Description Requirements Gap Analysis</h3>
             <p className="mt-1 text-meta text-muted">
               How your submitted materials stacked up against the core qualifications in the posting.
@@ -237,7 +237,7 @@ export function RejectionTab({
               {analysis.requirementGaps.map((gap, i) => (
                 <div
                   key={i}
-                  className="rounded-card border border-border bg-background p-4 flex flex-col gap-2"
+                  className="rounded-card border border-line-card bg-surface p-4 flex flex-col gap-2"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium text-ink text-body">{gap.requirement}</span>
@@ -269,7 +269,7 @@ export function RejectionTab({
           </div>
 
           {/* Resume Critique & Bullet Rewrites */}
-          <div className="rounded-card border border-border bg-card p-5 sm:p-6 shadow-sm">
+          <div className="rounded-card border border-line-card bg-card p-5 sm:p-6 shadow-sm">
             <h3 className="text-h3 font-semibold text-ink">Resume Critique & Improvements</h3>
             <p className="mt-2 text-body text-ink/90">{analysis.resumeCritique.overallFeedback}</p>
 
@@ -299,13 +299,13 @@ export function RejectionTab({
             )}
 
             {/* Bullet Point Rewrites */}
-            <div className="mt-5 border-t border-border pt-4">
+            <div className="mt-5 border-t border-line-card pt-4">
               <h4 className="text-meta font-medium text-muted uppercase tracking-wider">
                 Concrete Bullet Point Rewrites for Future Applications
               </h4>
               <div className="mt-3 flex flex-col gap-3">
                 {analysis.resumeCritique.bulletImprovements.map((bullet, i) => (
-                  <div key={i} className="rounded-card border border-border bg-background p-4 flex flex-col gap-2">
+                  <div key={i} className="rounded-card border border-line-card bg-surface p-4 flex flex-col gap-2">
                     {bullet.originalBullet && (
                       <div className="text-meta">
                         <span className="font-medium text-muted">Original / Weak Phrasing: </span>
@@ -316,7 +316,7 @@ export function RejectionTab({
                       <span className="font-medium text-danger">Critique: </span>
                       <span className="text-ink/80">{bullet.critique}</span>
                     </div>
-                    <div className="rounded-card bg-card border border-border p-3 flex items-start justify-between gap-3">
+                    <div className="rounded-card bg-card border border-line-card p-3 flex items-start justify-between gap-3">
                       <div className="text-body font-medium text-ink">
                         <span className="text-primary font-semibold mr-1.5">Rewrite:</span>
                         {bullet.improvedBullet}
@@ -340,12 +340,12 @@ export function RejectionTab({
           </div>
 
           {/* Cover Letter Critique */}
-          <div className="rounded-card border border-border bg-card p-5 sm:p-6 shadow-sm">
+          <div className="rounded-card border border-line-card bg-card p-5 sm:p-6 shadow-sm">
             <h3 className="text-h3 font-semibold text-ink">Cover Letter Critique</h3>
             <p className="mt-2 text-body text-ink/90">{analysis.coverLetterCritique.overallFeedback}</p>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-card bg-background p-4 border border-border">
+              <div className="rounded-card bg-surface p-4 border border-line-card">
                 <h4 className="text-meta font-medium text-ink flex items-center gap-1.5">
                   <span className="text-primary">✓</span> Strengths
                 </h4>
@@ -356,7 +356,7 @@ export function RejectionTab({
                 </ul>
               </div>
 
-              <div className="rounded-card bg-background p-4 border border-border">
+              <div className="rounded-card bg-surface p-4 border border-line-card">
                 <h4 className="text-meta font-medium text-ink flex items-center gap-1.5">
                   <span className="text-warning">!</span> Missed Opportunities
                 </h4>
@@ -375,7 +375,7 @@ export function RejectionTab({
           </div>
 
           {/* Strategy for Future Applications */}
-          <div className="rounded-card border border-border bg-card p-5 sm:p-6 shadow-sm">
+          <div className="rounded-card border border-line-card bg-card p-5 sm:p-6 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-h3 font-semibold text-ink">Action Blueprint for Future Applications</h3>
@@ -394,7 +394,7 @@ export function RejectionTab({
                 {analysis.futureApplicationsAdvice.keyTakeaways.map((takeaway, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between gap-3 rounded-card border border-border bg-background p-3"
+                    className="flex items-center justify-between gap-3 rounded-card border border-line-card bg-surface p-3"
                   >
                     <span className="text-body text-ink">{takeaway}</span>
                     <Button
@@ -413,7 +413,7 @@ export function RejectionTab({
 
             {/* Skills & Portfolio Suggestions */}
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-card bg-background p-4 border border-border">
+              <div className="rounded-card bg-surface p-4 border border-line-card">
                 <h4 className="text-meta font-medium text-ink">Target Skills to Emphasize / Acquire</h4>
                 <ul className="mt-2 list-disc list-inside text-meta text-ink/80 space-y-1">
                   {analysis.futureApplicationsAdvice.skillsToAcquireOrEmphasize.map((skill, i) => (
@@ -422,7 +422,7 @@ export function RejectionTab({
                 </ul>
               </div>
 
-              <div className="rounded-card bg-background p-4 border border-border">
+              <div className="rounded-card bg-surface p-4 border border-line-card">
                 <h4 className="text-meta font-medium text-ink">Portfolio & Project Ideas</h4>
                 <ul className="mt-2 list-disc list-inside text-meta text-ink/80 space-y-1">
                   {analysis.futureApplicationsAdvice.portfolioOrProjectSuggestions.map((proj, i) => (

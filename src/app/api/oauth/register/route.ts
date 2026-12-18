@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { preflight, withCors } from "@/lib/connector/cors";
 import { addedRedirects, allowedRedirect, connectorSince, isClaudeRedirect, registerClient } from "@/lib/connector/oauth";
 
 const registration = z.object({
@@ -13,7 +14,7 @@ const registration = z.object({
  * the addresses added in Settings → MCP connector (#281) are accepted as
  * redirects, so no other site can use a registration to get a code.
  */
-export async function POST(request: Request) {
+async function register(request: Request): Promise<Response> {
   if (!(await connectorSince())) return new Response(null, { status: 404 });
   const body = registration.safeParse(await request.json().catch(() => null));
   if (!body.success) return Response.json({ error: "invalid_client_metadata", error_description: "Send redirect_uris." }, { status: 400 });
@@ -39,3 +40,6 @@ export async function POST(request: Request) {
     { status: 201, headers: { "cache-control": "no-store" } },
   );
 }
+
+export const POST = async (request: Request) => withCors(await register(request));
+export const OPTIONS = () => preflight("POST");

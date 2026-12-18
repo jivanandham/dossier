@@ -1,3 +1,4 @@
+import { preflight, withCors } from "@/lib/connector/cors";
 import { connectorSince, exchangeCode, OAuthError, refresh } from "@/lib/connector/oauth";
 
 const NO_STORE = { "cache-control": "no-store", pragma: "no-cache" };
@@ -5,7 +6,7 @@ const NO_STORE = { "cache-control": "no-store", pragma: "no-cache" };
 const fail = (error: OAuthError["code"], description: string) => Response.json({ error, error_description: description }, { status: 400, headers: NO_STORE });
 
 /** The token endpoint (RFC 6749 §3.2, #221): codes and refresh tokens for access tokens. Form-encoded, as Claude sends it. */
-export async function POST(request: Request) {
+async function token(request: Request): Promise<Response> {
   if (!(await connectorSince())) return new Response(null, { status: 404 });
   const form = (request.headers.get("content-type") ?? "").includes("application/json")
     ? new URLSearchParams(Object.entries(((await request.json().catch(() => ({}))) ?? {}) as Record<string, string>))
@@ -26,3 +27,6 @@ export async function POST(request: Request) {
     throw error;
   }
 }
+
+export const POST = async (request: Request) => withCors(await token(request));
+export const OPTIONS = () => preflight("POST");

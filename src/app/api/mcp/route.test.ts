@@ -34,7 +34,7 @@ vi.mock("@/lib/posting-searches", () => ({
 import { demoProfile } from "@/lib/demo-profile";
 import { challengeOf, exchangeCode, issueCode, registerClient } from "@/lib/connector/oauth";
 
-import { GET, POST } from "./route";
+import { GET, OPTIONS, POST } from "./route";
 
 const CLAUDE = "https://claude.ai/api/mcp/auth_callback";
 
@@ -91,6 +91,22 @@ describe("the Claude connector at /api/mcp (#221)", () => {
       'Bearer resource_metadata="https://dossier.example/.well-known/oauth-protected-resource/api/mcp", scope="dossier"',
     );
     expect((await call({ jsonrpc: "2.0", id: 1, method: "tools/list" }, "not-a-token")).status).toBe(401);
+  });
+
+  it("lets an MCP app in a browser sign in and call it from another origin", async () => {
+    const preflight = OPTIONS();
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("access-control-allow-origin")).toBe("*");
+    expect(preflight.headers.get("access-control-allow-headers")).toContain("authorization");
+    expect(preflight.headers.get("access-control-allow-headers")).toContain("mcp-protocol-version");
+
+    const unauthorized = await call({ jsonrpc: "2.0", id: 1, method: "tools/list" });
+    expect(unauthorized.headers.get("access-control-allow-origin")).toBe("*");
+    expect(unauthorized.headers.get("access-control-expose-headers")).toContain("www-authenticate");
+
+    const signedIn = await call({ jsonrpc: "2.0", id: 1, method: "tools/list" }, await accessToken());
+    expect(signedIn.status).toBe(200);
+    expect(signedIn.headers.get("access-control-allow-origin")).toBe("*");
   });
 
   it("answers MCP with Dossier's tools once signed in, and none that delete, archive or send", async () => {

@@ -1,5 +1,6 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 
+import { preflight, withCors } from "@/lib/connector/cors";
 import { connectorSince, mcpUrl, SCOPE, verifyAccessToken } from "@/lib/connector/oauth";
 import { TOKEN_PREFIX, verifyPersonalToken } from "@/lib/connector/personal-tokens";
 import { createDossierServer } from "@/lib/connector/tools";
@@ -53,6 +54,9 @@ async function handle(request: Request): Promise<Response> {
   }
 }
 
-export const POST = handle;
-export const GET = handle;
-export const DELETE = handle;
+const answer = async (request: Request) => withCors(await handle(request));
+
+export const POST = answer;
+export const GET = answer;
+export const DELETE = answer;
+export const OPTIONS = () => preflight("GET, POST, DELETE");

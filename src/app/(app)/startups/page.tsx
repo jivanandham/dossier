@@ -11,6 +11,7 @@ import { placeOf } from "@/lib/startups/place";
 import { STARTUPS_JOB_KEY } from "@/lib/startups/refresh";
 import { listStartups } from "@/lib/startups/store";
 import { startupFilterFromParams } from "@/lib/startups/types";
+import { lastKnownTimeZone } from "@/lib/time-zone";
 
 import { StartupsScreen } from "./startups-screen";
 
@@ -26,7 +27,7 @@ const VIEW_MARK_MS = 60 * 60 * 1000;
  */
 export default async function StartupsPage({ searchParams }: PageProps<"/startups">) {
   const filter = startupFilterFromParams(await searchParams);
-  const [profile, settings, aiReady, [running], [findingJobs], scoring, profiles] = await Promise.all([
+  const [profile, settings, aiReady, [running], [findingJobs], scoring, profiles, timeZone] = await Promise.all([
     loadProfile(),
     loadSettings(),
     isAiConfigured(),
@@ -34,6 +35,7 @@ export default async function StartupsPage({ searchParams }: PageProps<"/startup
     findUnfinishedJobs(STARTUP_JOBS_KEY),
     scoringProblem(),
     listProfiles(),
+    lastKnownTimeZone(),
   ]);
   const place = placeOf(profile.basics);
   const now = new Date();
@@ -56,6 +58,7 @@ export default async function StartupsPage({ searchParams }: PageProps<"/startup
       headline={profile.basics.headline.trim()}
       aiReady={aiReady}
       today={now.toISOString()}
+      timeZone={timeZone}
       profileNames={profiles.length > 1 ? Object.fromEntries(profiles.map((entry) => [entry.id, entry.name])) : {}}
     />
   );

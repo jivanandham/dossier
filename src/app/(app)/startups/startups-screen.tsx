@@ -67,6 +67,8 @@ export type StartupsScreenProps = {
   /** Whether an AI provider is set up, so "Start application" can write one. */
   aiReady: boolean;
   today: string;
+  /** The user's time zone, so the server and the browser show the same times. */
+  timeZone?: string;
   /** Each profile's name by its id when there are several (E24-6), to say which one a startup fits best; empty with one. */
   profileNames?: Record<string, string>;
 };
@@ -93,6 +95,7 @@ export function StartupsScreen({
   headline,
   aiReady,
   today,
+  timeZone,
   profileNames = {},
 }: StartupsScreenProps) {
   const router = useRouter();
@@ -151,7 +154,7 @@ export function StartupsScreen({
             refreshing ? (
               <span role="status">{job?.step ?? "Starting…"} This takes a minute or two.</span>
             ) : lastRefresh ? (
-              `Refreshed ${formatDateTime(new Date(lastRefresh.at), undefined, new Date(today))} · reads their sites politely, following robots.txt`
+              `Refreshed ${formatDateTime(new Date(lastRefresh.at), timeZone, new Date(today))} · reads their sites politely, following robots.txt`
             ) : (
               "Not refreshed yet"
             )
@@ -169,7 +172,7 @@ export function StartupsScreen({
             </>
           }
         />
-        {lastRefresh && <RolesStatus run={lastJobsRun} finding={findingRoles} step={rolesJob?.step ?? null} today={today} />}
+        {lastRefresh && <RolesStatus run={lastJobsRun} finding={findingRoles} step={rolesJob?.step ?? null} today={today} timeZone={timeZone} />}
         {failed.length > 0 && !refreshing && (
           <p role="note" className="rounded-card bg-warning-surface px-4 py-2.5 text-meta text-warning">
             {failed.map((source) => source.error).join("; ")}. {failed.length < (lastRefresh?.sources.length ?? 0) ? "The other one worked. " : ""}The next refresh tries again.
@@ -624,7 +627,7 @@ function Emails({ emails, company, headline }: { emails: StartupEmail[]; company
 }
 
 /** What the last "Find their jobs" found, or what it's doing now. */
-function RolesStatus({ run, finding, step, today }: { run: StartupJobsRun | null; finding: boolean; step: string | null; today: string }) {
+function RolesStatus({ run, finding, step, today, timeZone }: { run: StartupJobsRun | null; finding: boolean; step: string | null; today: string; timeZone?: string }) {
   if (finding) {
     return (
       <p role="status" className="text-meta text-muted">
@@ -645,7 +648,7 @@ function RolesStatus({ run, finding, step, today }: { run: StartupJobsRun | null
       <p className="text-meta text-muted">
         {`${run.jobs} open ${run.jobs === 1 ? "role" : "roles"} on the job boards of ${run.boards} of ${run.startups} startups`}
         {run.added > 0 ? `, ${run.added} new` : ""}
-        {run.scored > 0 ? ` · ${run.scored} scored` : ""} · {formatDateTime(new Date(run.at), undefined, new Date(today))}
+        {run.scored > 0 ? ` · ${run.scored} scored` : ""} · {formatDateTime(new Date(run.at), timeZone, new Date(today))}
       </p>
       {run.problem && (
         <p role="note" className="rounded-card bg-warning-surface px-4 py-2.5 text-meta text-warning">

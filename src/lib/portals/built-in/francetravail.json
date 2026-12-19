@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "FRANCETRAVAIL",
+  "name": "France Travail",
+  "version": "1.0.0",
+  "description": "France's public employment service, through its official API: most jobs in France, with full postings. Place: a city, a postcode or a département number.",
+  "tag": "France only · free, client ID and secret · official",
+  "termsUrl": "https://francetravail.io/data/documentation/conditions-generales-utilisation",
+  "keyUrl": "https://francetravail.io",
+  "countries": [
+    "fr"
+  ],
+  "kinds": [
+    "any"
+  ],
+  "radius": true,
+  "hosts": [
+    "api.francetravail.io",
+    "entreprise.francetravail.fr",
+    "candidat.francetravail.fr"
+  ],
+  "base": "https://api.francetravail.io/partenaire/offresdemploi/v2",
+  "fields": [
+    {
+      "name": "clientId",
+      "type": "text",
+      "label": "Client ID"
+    },
+    {
+      "name": "clientSecret",
+      "type": "secret",
+      "label": "Client secret"
+    }
+  ],
+  "credit": {
+    "text": "Source : France Travail",
+    "link": "https://candidat.francetravail.fr"
+  },
+  "kind": "json",
+  "search": {
+    "url": "{base}/offres/search",
+    "items": "results",
+    "posting": {
+      "id": "id",
+      "title": "title",
+      "company": "company"
+    }
+  },
+  "test": {
+    "keywords": "developpeur",
+    "country": "fr"
+  }
+}

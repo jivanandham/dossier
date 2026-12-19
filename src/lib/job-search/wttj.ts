@@ -4,7 +4,9 @@ import { z } from "zod";
 
 import { fetchPosting } from "@/lib/posting-fetch";
 
-import type { JobSourceAdapter, RequestContext } from "./adapter";
+import type { PortalAdapter } from "@/lib/portals/engine";
+
+import type { RequestContext } from "./adapter";
 import { jobSearchError } from "./errors";
 import { safeLink, type FoundPosting, type SearchPage, type SearchQuery } from "./search";
 
@@ -226,21 +228,16 @@ async function searchPage(
   };
 }
 
-export const wttj: JobSourceAdapter<"WTTJ"> = {
-  source: "WTTJ",
-  search: searchPage,
+export const wttj: PortalAdapter = {
+  id: "WTTJ",
+  search: (query, _fields, next, context) => searchPage(query, {}, next, context),
   details: async (posting) => {
     if (!posting.url) return null;
     const page = await fetchPosting(posting.url);
     return page.ok ? page.text : null;
   },
-  test: async (_credentials, context) => {
-    await searchPage(
-      { keywords: "developer", place: "", country: "fr", radiusKm: 25, remoteOnly: false, postedWithin: "any" },
-      {},
-      null,
-      context,
-    );
+  test: async (_fields, context) => {
+    await searchPage({ keywords: "developer", place: "", country: "fr", radiusKm: 25, remoteOnly: false, postedWithin: "any" }, {}, null, context);
   },
 };
 

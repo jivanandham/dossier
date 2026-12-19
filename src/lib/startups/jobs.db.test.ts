@@ -39,6 +39,7 @@ vi.mock("./ats", async (importOriginal) => ({
 const scoring = vi.hoisted(() => ({ problem: null as string | null, scored: [] as string[] }));
 vi.mock("@/lib/scoring", () => ({
   scoringProblem: async () => scoring.problem,
+  loadScoringProfile: async () => ({}),
   loadPostingScorer: async () => async (posting: { title: string }) => {
     scoring.scored.push(posting.title);
     return { data: { score: posting.title.includes("Data") ? 88 : 40, reasons: ["Fits"], redFlags: [] }, scoredWith: "test@1" };

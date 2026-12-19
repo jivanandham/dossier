@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "STARTUPS",
+  "name": "Startup career pages",
+  "version": "1.0.0",
+  "description": "The open roles of the startups on your Startups screen, read from their own job boards (Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters, Welcome to the Jungle).",
+  "tag": "Your Startups list · free, no key · searched on your server",
+  "countries": null,
+  "kinds": [
+    "any"
+  ],
+  "radius": false,
+  "hosts": [
+    "boards-api.greenhouse.io",
+    "api.lever.co",
+    "api.ashbyhq.com",
+    "apply.workable.com",
+    "api.smartrecruiters.com"
+  ],
+  "base": "https://boards-api.greenhouse.io/v1/boards",
+  "kind": "json",
+  "search": {
+    "url": "{base}",
+    "items": "results",
+    "posting": {
+      "id": "id",
+      "title": "title",
+      "company": "company"
+    }
+  },
+  "details": {
+    "type": "page"
+  },
+  "test": {
+    "keywords": "engineer",
+    "country": "fr"
+  }
+}

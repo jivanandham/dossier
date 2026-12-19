@@ -2,7 +2,9 @@ import "server-only";
 
 import { z } from "zod";
 
-import type { JobSourceAdapter, RequestContext, SourceCredentials } from "./adapter";
+import type { PortalAdapter, PortalFields } from "@/lib/portals/engine";
+
+import type { RequestContext } from "./adapter";
 import { JobSearchError, jobSearchError } from "./errors";
 import { requestSource } from "./http";
 import { POSTED_WITHIN, safeLink, type FoundPosting, type SearchPage, type SearchQuery } from "./search";
@@ -63,6 +65,12 @@ const tokenSchema = z.object({ access_token: z.string().min(1), expires_in: z.co
 const communeSchema = z.object({ code: z.string().min(1), libelle: maybeText, codePostal: maybeText, codeDepartement: maybeText });
 type Commune = z.output<typeof communeSchema>;
 
+/** The client ID and secret of an application subscribed to the API. */
+type Credentials = { clientId: string; clientSecret: string };
+
+/** The credentials from the portal's fields (src/lib/portals/built-in/francetravail.json). */
+const credentialsOf = (fields: PortalFields): Credentials => ({ clientId: fields.clientId ?? "", clientSecret: fields.clientSecret ?? "" });
+
 // ─── Addresses ───────────────────────────────────────────────────────────────
 
 /** Where the token and the API are: France Travail's own, or the end-to-end tests' fake (`/token` beside the API). */
@@ -85,7 +93,7 @@ export function forgetFranceTravailCache(): void {
   communesByApi.clear();
 }
 
-async function accessToken(credentials: SourceCredentials["FRANCETRAVAIL"], context: RequestContext, fresh = false): Promise<string> {
+async function accessToken(credentials: Credentials, context: RequestContext, fresh = false): Promise<string> {
   const { token: url } = endpoints(context);
   const key = `${url.href}\n${credentials.clientId}\n${credentials.clientSecret}`;
   const cached = fresh ? undefined : tokens.get(key);
@@ -119,7 +127,7 @@ async function accessToken(credentials: SourceCredentials["FRANCETRAVAIL"], cont
 async function apiRequest(
   path: string,
   params: URLSearchParams | null,
-  credentials: SourceCredentials["FRANCETRAVAIL"],
+  credentials: Credentials,
   context: RequestContext,
   maxBytes?: number,
 ) {
@@ -195,7 +203,7 @@ export function placeFilter(place: string, communes: readonly Commune[]): PlaceF
 const communesByApi = new Map<string, Promise<Commune[]>>();
 
 /** France Travail's list of communes, asked for once a process and only when a place needs it. */
-async function communes(credentials: SourceCredentials["FRANCETRAVAIL"], context: RequestContext): Promise<Commune[]> {
+async function communes(credentials: Credentials, context: RequestContext): Promise<Commune[]> {
   const key = endpoints(context).api;
   const cached = communesByApi.get(key);
   if (cached) return cached;
@@ -330,7 +338,7 @@ export function totalOf(contentRange: string | null): number | null {
   return match ? Number(match[1]) : null;
 }
 
-async function searchPage(query: SearchQuery, credentials: SourceCredentials["FRANCETRAVAIL"], next: string | null, context: RequestContext = {}): Promise<SearchPage> {
+async function searchPage(query: SearchQuery, credentials: Credentials, next: string | null, context: RequestContext = {}): Promise<SearchPage> {
   const start = next?.startsWith("range:") ? Math.max(0, Math.min(MAX_START, Number(next.slice("range:".length)) || 0)) : 0;
   const place = needsCommunes(query.place) ? placeFilter(query.place, await communes(credentials, context)) : placeFilter(query.place, []);
   const answer = await apiRequest("/offres/search", searchParams(query, place, start), credentials, context);
@@ -355,18 +363,18 @@ async function searchPage(query: SearchQuery, credentials: SourceCredentials["FR
   return { postings, next: more ? `range:${following}` : null };
 }
 
-export const francetravail: JobSourceAdapter<"FRANCETRAVAIL"> = {
-  source: "FRANCETRAVAIL",
-  search: searchPage,
+export const francetravail: PortalAdapter = {
+  id: "FRANCETRAVAIL",
+  search: (query, fields, next, context) => searchPage(query, credentialsOf(fields), next, context),
   // The search sends whole postings; this reads one again, for one kept from before.
-  details: async (posting, credentials, context = {}) => {
-    const answer = await apiRequest(`/offres/${encodeURIComponent(posting.externalId)}`, null, credentials, context);
+  details: async (posting, fields, context = {}) => {
+    const answer = await apiRequest(`/offres/${encodeURIComponent(posting.externalId)}`, null, credentialsOf(fields), context);
     const offer = offerSchema.safeParse(answer.body);
     return offer.success ? postingFromOffer(offer.data).description : null;
   },
   // A token, then the smallest search: a département, two results.
-  test: async (credentials, context = {}) => {
+  test: async (fields, context = {}) => {
     const params = new URLSearchParams({ motsCles: "developpeur", departement: "75", range: "0-1" });
-    await apiRequest("/offres/search", params, credentials, context);
+    await apiRequest("/offres/search", params, credentialsOf(fields), context);
   },
 };

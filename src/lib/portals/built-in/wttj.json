@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "WTTJ",
+  "name": "Welcome to the Jungle",
+  "version": "1.0.0",
+  "description": "Tech, startup and digital jobs in France and Europe, with full descriptions and company culture profiles.",
+  "tag": "France & Europe · free, no key · tech & startups",
+  "countries": [
+    "fr",
+    "be",
+    "es",
+    "gb",
+    "de",
+    "ch",
+    "cz",
+    "pt"
+  ],
+  "kinds": [
+    "tech"
+  ],
+  "radius": false,
+  "hosts": [
+    "csekhvms53-dsn.algolia.net",
+    "www.welcometothejungle.com"
+  ],
+  "base": "https://csekhvms53-dsn.algolia.net/1/indexes",
+  "kind": "json",
+  "search": {
+    "url": "{base}/*/queries",
+    "items": "results",
+    "posting": {
+      "id": "id",
+      "title": "title",
+      "company": "company"
+    }
+  },
+  "details": {
+    "type": "page"
+  },
+  "test": {
+    "keywords": "developer",
+    "country": "fr"
+  },
+  "credit": {
+    "text": "Jobs by Welcome to the Jungle",
+    "link": "https://www.welcometothejungle.com"
+  }
+}

@@ -1,5 +1,12 @@
 -- AlterEnum
-ALTER TYPE "PostingSource" ADD VALUE IF NOT EXISTS 'STARTUPS';
+-- Only while the enum exists: 20261114120000_posting_source_text (1.15) turns
+-- the source into text and drops it, so a fresh database has none.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_type WHERE typname = 'PostingSource') THEN
+    ALTER TYPE "PostingSource" ADD VALUE IF NOT EXISTS 'STARTUPS';
+  END IF;
+END $$;
 
 -- CreateTable
 CREATE TABLE "StartupBoard" (

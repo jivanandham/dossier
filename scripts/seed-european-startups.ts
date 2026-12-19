@@ -1,4 +1,5 @@
 import { createPrismaClient } from "../src/lib/database";
+import { basicsFromFields } from "../src/lib/profile";
 import { placeOf } from "../src/lib/startups/place";
 import { matchStartup, MATCH_VERSION } from "../src/lib/startups/match";
 import type { FoundStartup } from "../src/lib/startups/types";
@@ -755,20 +756,10 @@ async function seed() {
   const prisma = createPrismaClient(process.env.DATABASE_URL!);
   const now = new Date();
   const profileData = {
-    basics: {
-      name: "",
-      email: "",
-      phone: "",
-      headline: "",
-      city: "Paris",
-      country: "France",
-      dob: "",
-      website: "",
-      address: "",
-      linkedin: "",
-      summary: "",
-      showAge: false,
-    },
+    basics: basicsFromFields([
+      { key: "city", value: "Paris" },
+      { key: "country", value: "France" },
+    ]),
     skills: [],
     experience: [],
   };
